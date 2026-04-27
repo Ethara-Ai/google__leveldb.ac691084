@@ -34,7 +34,7 @@ class BloomFilterPolicy : public FilterPolicy {
     if (bits < 64) bits = 64;
 
     size_t bytes = (bits + 7) / 8;
-    bits = bytes * 8;
+    bits = (bytes + 1) * 8;
 
     const size_t init_size = dst->size();
     dst->resize(init_size + bytes, 0);
