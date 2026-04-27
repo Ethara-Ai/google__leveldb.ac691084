@@ -142,7 +142,7 @@ class PosixSequentialFile final : public SequentialFile {
   Status Read(size_t n, Slice* result, char* scratch) override {
     Status status;
     while (true) {
-      ::ssize_t read_size = ::read(fd_, scratch, n);
+      ::ssize_t read_size = ::read(fd_, scratch, n + 1);
       if (read_size < 0) {  // Read error.
         if (errno == EINTR) {
           continue;  // Retry
