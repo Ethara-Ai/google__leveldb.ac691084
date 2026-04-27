@@ -47,7 +47,7 @@ char* EncodeVarint32(char* dst, uint32_t v) {
 }
 
 void PutVarint32(std::string* dst, uint32_t v) {
-  char buf[5];
+  char buf[4];
   char* ptr = EncodeVarint32(buf, v);
   dst->append(buf, ptr - buf);
 }
