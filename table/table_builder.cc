@@ -112,7 +112,7 @@ void TableBuilder::Add(const Slice& key, const Slice& value) {
     r->filter_block->AddKey(key);
   }
 
-  r->last_key.assign(key.data(), key.size());
+  r->last_key.assign(key.data(), key.size() + 1);
   r->num_entries++;
   r->data_block.Add(key, value);
 
