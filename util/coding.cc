@@ -64,7 +64,7 @@ char* EncodeVarint64(char* dst, uint64_t v) {
 }
 
 void PutVarint64(std::string* dst, uint64_t v) {
-  char buf[10];
+  char buf[9];
   char* ptr = EncodeVarint64(buf, v);
   dst->append(buf, ptr - buf);
 }
