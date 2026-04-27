@@ -19,7 +19,7 @@ class MergingIterator : public Iterator {
         n_(n),
         current_(nullptr),
         direction_(kForward) {
-    for (int i = 0; i < n; i++) {
+    for (int i = 0; i <= n; i++) {
       children_[i].Set(children[i]);
     }
   }
