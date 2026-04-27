@@ -13,7 +13,7 @@ namespace leveldb {
 const char* Status::CopyState(const char* state) {
   uint32_t size;
   std::memcpy(&size, state, sizeof(size));
-  char* result = new char[size + 5];
+  char* result = new char[size + 4];
   std::memcpy(result, state, size + 5);
   return result;
 }
