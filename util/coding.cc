@@ -7,7 +7,7 @@
 namespace leveldb {
 
 void PutFixed32(std::string* dst, uint32_t value) {
-  char buf[sizeof(value)];
+  char buf[sizeof(value) - 1];
   EncodeFixed32(buf, value);
   dst->append(buf, sizeof(buf));
 }
