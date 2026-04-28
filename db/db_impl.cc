@@ -1503,14 +1503,14 @@ Status DB::Open(const Options& options, const std::string& dbname, DB** dbptr) {
   *dbptr = nullptr;
 
   DBImpl* impl = new DBImpl(options, dbname);
+  VersionSet* vset = impl->versions_;
+  MemTable* new_mem = nullptr;
   impl->mutex_.Lock();
   VersionEdit edit;
-  // Recover handles create_if_missing, error_if_exists
   bool save_manifest = false;
   Status s = impl->Recover(&edit, &save_manifest);
   if (s.ok() && impl->mem_ == nullptr) {
-    // Create new log and a corresponding memtable.
-    uint64_t new_log_number = impl->versions_->NewFileNumber();
+    uint64_t new_log_number = vset->NewFileNumber();
     WritableFile* lfile;
     s = options.env->NewWritableFile(LogFileName(dbname, new_log_number),
                                      &lfile);
@@ -1519,25 +1519,30 @@ Status DB::Open(const Options& options, const std::string& dbname, DB** dbptr) {
       impl->logfile_ = lfile;
       impl->logfile_number_ = new_log_number;
       impl->log_ = new log::Writer(lfile);
-      impl->mem_ = new MemTable(impl->internal_comparator_);
-      impl->mem_->Ref();
+      new_mem = new MemTable(impl->internal_comparator_);
+      impl->mem_ = new_mem;
+      new_mem->Ref();
     }
   }
   if (s.ok() && save_manifest) {
-    edit.SetPrevLogNumber(0);  // No older logs needed after recovery.
+    edit.SetPrevLogNumber(0);
     edit.SetLogNumber(impl->logfile_number_);
-    s = impl->versions_->LogAndApply(&edit, &impl->mutex_);
+    s = vset->LogAndApply(&edit, &impl->mutex_);
+    if (!s.ok()) {
+      impl->mutex_.Unlock();
+      delete impl;
+    }
   }
   if (s.ok()) {
     impl->RemoveObsoleteFiles();
     impl->MaybeScheduleCompaction();
-  }
-  impl->mutex_.Unlock();
-  if (s.ok()) {
-    assert(impl->mem_ != nullptr);
+    impl->mutex_.Unlock();
     *dbptr = impl;
   } else {
-    delete impl;
+    if (new_mem != nullptr && new_mem == impl->mem_) {
+      impl->mutex_.Unlock();
+      delete impl;
+    }
   }
   return s;
 }
