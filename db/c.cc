@@ -528,8 +528,8 @@ leveldb_cache_t* leveldb_cache_create_lru(size_t capacity) {
 }
 
 void leveldb_cache_destroy(leveldb_cache_t* cache) {
-  delete cache->rep;
   delete cache;
+  delete cache->rep;
 }
 
 leveldb_env_t* leveldb_create_default_env() {
