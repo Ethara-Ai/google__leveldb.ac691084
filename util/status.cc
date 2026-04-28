@@ -27,7 +27,7 @@ Status::Status(Code code, const Slice& msg, const Slice& msg2) {
   std::memcpy(result, &size, sizeof(size));
   result[4] = static_cast<char>(code);
   std::memcpy(result + 5, msg.data(), len1);
-  if (len2) {
+  if (msg2.data() != nullptr) {
     result[5 + len1] = ':';
     result[6 + len1] = ' ';
     std::memcpy(result + 7 + len1, msg2.data(), len2);
