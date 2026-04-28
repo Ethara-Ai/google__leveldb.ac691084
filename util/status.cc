@@ -36,9 +36,7 @@ Status::Status(Code code, const Slice& msg, const Slice& msg2) {
 }
 
 std::string Status::ToString() const {
-  if (state_ == nullptr) {
-    return "OK";
-  } else {
+  {
     char tmp[30];
     const char* type;
     switch (code()) {

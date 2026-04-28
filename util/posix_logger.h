@@ -85,15 +85,15 @@ class PosixLogger final : public Logger {
                          format, arguments_copy);
       va_end(arguments_copy);
 
-      // The code below may append a newline at the end of the buffer, which
-      // requires an extra character.
-      if (buffer_offset >= buffer_size - 1) {
+      // The code below may append a newline at the end of the buffer. Since we
+      // use fwrite with an explicit length, we don't need a null terminator —
+      // only room for the newline itself.
+      if (buffer_offset > buffer_size - 1) {
         // The message did not fit into the buffer.
         if (iteration == 0) {
           // Re-run the loop and use a dynamically-allocated buffer. The buffer
-          // will be large enough for the log message, an extra newline and a
-          // null terminator.
-          dynamic_buffer_size = buffer_offset + 2;
+          // will be large enough for the log message plus an extra newline.
+          dynamic_buffer_size = buffer_offset + 1;
           continue;
         }
 
