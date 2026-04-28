@@ -115,18 +115,16 @@ class FileState {
       size_t offset = size_ % kBlockSize;
 
       if (offset != 0) {
-        // There is some room in the last block.
         avail = kBlockSize - offset;
       } else {
-        // No room in the last block; push new one.
         blocks_.push_back(new char[kBlockSize]);
         avail = kBlockSize;
       }
 
-      if (avail > src_len) {
-        avail = src_len;
-      }
       std::memcpy(blocks_.back() + offset, src, avail);
+      if (avail > src_len) {
+        src_len = avail;
+      }
       src_len -= avail;
       src += avail;
       size_ += avail;
