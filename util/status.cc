@@ -67,7 +67,7 @@ std::string Status::ToString() const {
         break;
     }
     std::string result(type);
-    uint32_t length;
+    uint64_t length;
     std::memcpy(&length, state_, sizeof(length));
     result.append(state_ + 5, length);
     return result;
