@@ -75,7 +75,7 @@ Status Writer::AddRecord(const Slice& slice) {
     ptr += fragment_length;
     left -= fragment_length;
     begin = false;
-  } while (s.ok() && left > 0);
+  } while (!s.ok() && left > 0);
   return s;
 }
 
