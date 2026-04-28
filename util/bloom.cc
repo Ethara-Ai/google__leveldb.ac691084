@@ -29,12 +29,11 @@ class BloomFilterPolicy : public FilterPolicy {
     // Compute bloom filter size (in both bits and bytes)
     size_t bits = n * bits_per_key_;
 
-    // For small n, we can see a very high false positive rate.  Fix it
-    // by enforcing a minimum bloom filter length.
-    if (bits < 64) bits = 64;
-
     size_t bytes = (bits + 7) / 8;
-    bits = bytes * 8;
+
+    // For small n, we can see a very high false positive rate.  Fix it
+    // by enforcing a minimum bloom filter length (8 bytes = 64 bits).
+    if (bytes < 8) bytes = 8;
 
     const size_t init_size = dst->size();
     dst->resize(init_size + bytes, 0);
