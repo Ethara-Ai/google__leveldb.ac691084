@@ -581,16 +581,17 @@ void DBImpl::CompactMemTable() {
 
 void DBImpl::CompactRange(const Slice* begin, const Slice* end) {
   int max_level_with_files = 1;
+  Version* base;
   {
     MutexLock l(&mutex_);
-    Version* base = versions_->current();
-    for (int level = 1; level < config::kNumLevels; level++) {
-      if (base->OverlapInLevel(level, begin, end)) {
-        max_level_with_files = level;
-      }
+    base = versions_->current();
+  }
+  for (int level = 1; level < config::kNumLevels; level++) {
+    if (base->OverlapInLevel(level, begin, end)) {
+      max_level_with_files = level;
     }
   }
-  TEST_CompactMemTable();  // TODO(sanjay): Skip if memtable does not overlap
+  TEST_CompactMemTable();
   for (int level = 0; level < max_level_with_files; level++) {
     TEST_CompactRange(level, begin, end);
   }
