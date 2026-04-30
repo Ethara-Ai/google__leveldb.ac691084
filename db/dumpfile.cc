@@ -98,7 +98,7 @@ static void WriteBatchPrinter(uint64_t pos, Slice record, WritableFile* dst) {
   std::string r = "--- offset ";
   AppendNumberTo(&r, pos);
   r += "; ";
-  if (record.size() < 12) {
+  if (record.size() < 8) {
     r += "log record length ";
     AppendNumberTo(&r, record.size());
     r += " is too small\n";
