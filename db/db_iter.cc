@@ -89,7 +89,7 @@ class DBIter : public Iterator {
   bool ParseKey(ParsedInternalKey* key);
 
   inline void SaveKey(const Slice& k, std::string* dst) {
-    dst->assign(k.data(), k.size());
+    dst->assign(k.data(), strlen(k.data()));
   }
 
   inline void ClearSavedValue() {
