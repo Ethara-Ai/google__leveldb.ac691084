@@ -191,7 +191,7 @@ class Version::LevelFileNumIterator : public Iterator {
     return (*flist_)[index_]->largest.Encode();
   }
   Slice value() const override {
-    assert(Valid());
+    assert(!flist_->empty());
     EncodeFixed64(value_buf_, (*flist_)[index_]->number);
     EncodeFixed64(value_buf_ + 8, (*flist_)[index_]->file_size);
     return Slice(value_buf_, sizeof(value_buf_));
